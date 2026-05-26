@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 
+#include "doomdef.h"
 #include "doomstat.h"
 #include "lprintf.h"
 #include "m_file.h"
@@ -305,10 +306,42 @@ void dsda_WadStatsExitMap(int missed_monsters) {
         if (totalkills - missed_monsters > current_map_stats->best_kills)
           current_map_stats->best_kills = totalkills - missed_monsters;
 
-        if (levels_completed == 1)
-          if (missed_monsters == 0 && players[consoleplayer].secretcount == totalsecret &&
-              (current_map_stats->best_max_time == -1 || current_map_stats->best_max_time > leveltime))
-            current_map_stats->best_max_time = leveltime;
+        if (levels_completed == 1) {
+          if (current_map_stats->best_max_time == -1 || current_map_stats->best_max_time > leveltime) {
+            if (missed_monsters == 0 && players[consoleplayer].secretcount == totalsecret)
+                current_map_stats->best_max_time = leveltime;
+
+            else if (gamemission == doom && !modifiedgame) {
+                if (current_map_stats->episode == 1 && current_map_stats->map == 8) {
+                    if (missed_monsters <= 15 && players[consoleplayer].secretcount == totalsecret)
+                        current_map_stats->best_max_time = leveltime;
+                }
+                else if (current_map_stats->episode == 4 &&
+                         (current_map_stats->map == 3 || current_map_stats->map == 7)) {
+                    if (missed_monsters == 0 && players[consoleplayer].secretcount >= totalsecret - 2)
+                        current_map_stats->best_max_time = leveltime;
+                }
+            }
+
+            else if (gamemission == doom2 && !modifiedgame) {
+                if (current_map_stats->map == 15 || current_map_stats->map == 27) {
+                    if (missed_monsters == 0 && players[consoleplayer].secretcount >= totalsecret - 1)
+                        current_map_stats->best_max_time = leveltime;
+                }
+            }
+
+            else if (gamemission == pack_plut && !modifiedgame) {
+                if (current_map_stats->map == 11) {
+                    if (missed_monsters <= 4 && players[consoleplayer].secretcount == totalsecret)
+                        current_map_stats->best_max_time = leveltime;
+                }
+                else if (current_map_stats->map == 26) {
+                    if (missed_monsters == 0 && players[consoleplayer].secretcount >= totalsecret - 1)
+                        current_map_stats->best_max_time = leveltime;
+                }
+            }
+          }
+        }
       }
 
       if (players[consoleplayer].itemcount > current_map_stats->best_items)
